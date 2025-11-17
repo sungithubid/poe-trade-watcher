@@ -59,6 +59,42 @@ describe('POE 交易监控 Worker', () => {
 		vi.clearAllMocks();
 	});
 
+	describe('HTTP 请求处理', () => {
+		it('应该响应 GET 请求并触发监控任务', async () => {
+			global.fetch = vi.fn()
+				.mockResolvedValueOnce({
+					ok: true,
+					json: async () => mockPoeResponse
+				})
+				.mockResolvedValueOnce({
+					ok: true
+				});
+
+			const request = new Request('http://localhost:8787/', { method: 'GET' });
+			const ctx = createExecutionContext();
+			
+			const response = await worker.fetch(request, mockEnv, ctx);
+			await waitOnExecutionContext(ctx);
+
+			expect(response.status).toBe(200);
+			const responseData = await response.json();
+			expect(responseData.message).toContain('POE 交易监控任务已触发');
+			
+			// 验证监控任务被触发
+			expect(fetch).toHaveBeenCalledTimes(2);
+		});
+
+		it('应该拒绝非 GET 请求', async () => {
+			const request = new Request('http://localhost:8787/', { method: 'POST' });
+			const ctx = createExecutionContext();
+			
+			const response = await worker.fetch(request, mockEnv, ctx);
+			
+			expect(response.status).toBe(405);
+			expect(await response.text()).toBe('Method Not Allowed');
+		});
+	});
+
 	describe('定时任务处理', () => {
 		it('应该正确处理交易历史并发送推送', async () => {
 			// 模拟 fetch API

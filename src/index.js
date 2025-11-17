@@ -185,6 +185,35 @@ async function handleScheduled(env) {
 
 // 监听定时触发事件 (Cron Trigger)
 export default {
+    // HTTP 请求处理器 - 用于开发和调试
+    async fetch(request, env, ctx) {
+        // 只允许 GET 请求
+        if (request.method !== 'GET') {
+            return new Response('Method Not Allowed', { status: 405 });
+        }
+
+        try {
+            // 手动触发交易监控（用于测试）
+            ctx.waitUntil(handleScheduled(env));
+            
+            return new Response(JSON.stringify({
+                message: 'POE 交易监控任务已触发',
+                timestamp: new Date().toISOString(),
+                note: '请查看控制台日志获取详细信息'
+            }), {
+                headers: { 'Content-Type': 'application/json' }
+            });
+        } catch (error) {
+            return new Response(JSON.stringify({
+                error: '执行失败',
+                message: error.message
+            }), {
+                status: 500,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+    },
+    
     // env 参数包含了我们在 Cloudflare 后台设置的所有环境变量/Secrets
     scheduled(event, env, ctx) {
         ctx.waitUntil(handleScheduled(env));
