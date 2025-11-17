@@ -129,10 +129,21 @@ async function handleScheduled(env) {
         if (tradeLines.length > 0) {
             console.log(`发现 ${tradeLines.length} 条新交易。`);
             
-            // 3. 构造并发送单一的 Bark 推送
+            // 3. 处理交易显示数量限制
+            const MAX_DISPLAY_TRADES = 10;
+            let displayLines = [...tradeLines];
+            let notificationBody;
+            
+            if (tradeLines.length > MAX_DISPLAY_TRADES) {
+                // 只显示前10条，最后一条添加省略号表示还有更多
+                displayLines = tradeLines.slice(0, MAX_DISPLAY_TRADES - 1);
+                displayLines.push('...(还有更多交易)');
+            }
+            
+            // 4. 构造并发送单一的 Bark 推送
             const totalCount = tradeLines.length;
-            const notificationTitle = `poe交易提醒：您有${totalCount}件物品已卖出`; 
-            const notificationBody = tradeLines.join('\n'); 
+            const notificationTitle = `poe交易提醒：您有${totalCount}件物品已卖出`;
+            notificationBody = displayLines.join('\n');
             
             await sendBarkNotification(BARK_URL, BARK_KEY, notificationTitle, notificationBody); 
 
