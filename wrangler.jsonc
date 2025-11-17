@@ -9,6 +9,9 @@
 	"compatibility_date": "2025-11-17",
 	"observability": {
 		"enabled": true
+	},
+	"triggers": {
+		"crons": ["0 */2 * * *"]
 	}
 	/**
 	 * Smart Placement
