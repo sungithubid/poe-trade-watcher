@@ -11,8 +11,25 @@
 
 // 注意：Cloudflare Worker 会自动将环境变量注入到同名常量中
 
+/**
+ * 环境变量配置说明
+ * 以下环境变量需要在 Cloudflare Workers 后台配置：
+ *
+ * 必需的环境变量：
+ * - POE_COOKIE: POE 国服的登录 Cookie，用于访问交易历史 API
+ * - BARK_KEY: Bark 推送服务的密钥
+ * - BARK_URL: Bark 推送服务的 URL (通常为 https://api.day.app)
+ *
+ * 可选的环境变量：
+ * - MONITOR_WINDOW_HOURS: 监控时间窗口（小时），默认为 1 小时
+ */
+
 // POE 国服 S28 交易历史 API 地址
 const POE_TRADE_HISTORY_URL = 'https://poe.game.qq.com/api/trade/history/S28%E8%B5%9B%E5%AD%A3';
+
+// 配置常量
+const MAX_DISPLAY_TRADES = 10; // 最大显示交易数量
+const DEFAULT_MONITOR_HOURS = 1; // 默认监控时间窗口（小时）
 
 /**
  * 核心逻辑函数：将 UTC 时间字符串转换为 JavaScript Date 对象
@@ -95,8 +112,16 @@ async function sendBarkNotification(barkUrl, barkKey, title, content) {
  * 主执行函数 - Cloudflare Worker 定时任务入口
  */
 async function handleScheduled(env) {
-    const { POE_COOKIE, BARK_KEY, BARK_URL, MONITOR_WINDOW_HOURS } = env;
-    const monitorHours = parseFloat(MONITOR_WINDOW_HOURS) || 1;
+    // 从环境变量中获取配置
+    const {
+        POE_COOKIE,
+        BARK_KEY,
+        BARK_URL,
+        MONITOR_WINDOW_HOURS
+    } = env;
+    
+    // 设置监控时间窗口，默认为 1 小时
+    const monitorHours = parseFloat(MONITOR_WINDOW_HOURS) || DEFAULT_MONITOR_HOURS;
     
     console.log(`--- 交易监控定时任务开始 (监控窗口: ${monitorHours} 小时) ---`);
 
@@ -130,9 +155,7 @@ async function handleScheduled(env) {
             console.log(`发现 ${tradeLines.length} 条新交易。`);
             
             // 3. 处理交易显示数量限制
-            const MAX_DISPLAY_TRADES = 10;
             let displayLines = [...tradeLines];
-            let notificationBody;
             
             if (tradeLines.length > MAX_DISPLAY_TRADES) {
                 // 只显示前10条，最后一条添加省略号表示还有更多
