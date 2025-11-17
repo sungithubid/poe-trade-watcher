@@ -10,12 +10,16 @@
 
 项目需要以下环境变量，需要在 Cloudflare Workers 后台配置：
 
-| 变量名 | 描述 | 是否必需 | 示例值 |
-|--------|------|----------|--------|
-| `POE_COOKIE` | POE 国服的 Cookie，用于访问交易历史 API | 是 | `POESESSID=your_session_id` |
-| `BARK_KEY` | Bark 推送服务的密钥 | 是 | `your_bark_key` |
-| `BARK_URL` | Bark 推送服务的 URL | 是 | `https://api.day.app` |
-| `MONITOR_WINDOW_HOURS` | 监控时间窗口（小时） | 否 | `1` |
+| 变量名 | 描述 | 是否必需 | 默认值 | 配置方式 |
+|--------|------|----------|--------|----------|
+| `POE_COOKIE` | POE 国服的 Cookie，用于访问交易历史 API | 是 | 无 | Secret |
+| `BARK_KEY` | Bark 推送服务的密钥 | 是 | 无 | Secret |
+| `BARK_URL` | Bark 推送服务的 URL | 否 | `https://api.day.app` | wrangler.toml |
+| `MONITOR_WINDOW_HOURS` | 监控时间窗口（小时） | 否 | `4` | wrangler.toml |
+
+**注意**：
+- `POE_COOKIE` 和 `BARK_KEY` 是敏感信息，必须通过 Secret 方式配置
+- `BARK_URL` 和 `MONITOR_WINDOW_HOURS` 已在 [`wrangler.toml`](wrangler.toml) 中设置默认值，如需覆盖可通过 Variable 方式配置
 
 ### 2. 获取 POE_COOKIE
 
@@ -30,6 +34,30 @@
 2. 在应用中获取推送密钥
 3. 推荐使用官方 API: `https://api.day.app`
 
+### 4. 本地开发环境配置（可选）
+
+如果您需要在本地进行开发测试，可以创建 .env 文件：
+
+1. 复制环境变量模板：
+   ```bash
+   cp .env.example .env
+   ```
+
+2. 编辑 `.env` 文件，填入实际值：
+   ```bash
+   # POE 国服的登录 Cookie
+   POE_COOKIE=your_actual_poe_cookie
+   
+   # Bark 推送服务配置
+   BARK_KEY=your_actual_bark_key
+   BARK_URL=https://api.day.app
+   
+   # 监控时间窗口
+   MONITOR_WINDOW_HOURS=4
+   ```
+
+**注意**：此 .env 文件仅用于本地开发测试，不会自动同步到 Cloudflare。部署时仍需通过 Wrangler 命令行或 Dashboard 配置环境变量。
+
 ## 部署步骤
 
 ### 1. 安装依赖
@@ -40,80 +68,50 @@ npm install
 
 ### 2. 配置 Wrangler
 
-项目已包含基本的 [`wrangler.jsonc`](wrangler.jsonc) 配置文件，但需要添加定时任务配置。
+项目使用 [`wrangler.toml`](wrangler.toml) 配置文件，已包含以下设置：
+- 定时任务：每4小时执行一次（cron 表达式：`0 */4 * * *`）
+- 非敏感环境变量：`MONITOR_WINDOW_HOURS` 和 `BARK_URL`
 
-修改 [`wrangler.jsonc`](wrangler.jsonc) 文件，添加以下内容：
-
-```json
-{
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "poe-trade-watcher",
-  "main": "src/index.js",
-  "compatibility_date": "2025-11-17",
-  "observability": {
-    "enabled": true
-  },
-  "triggers": {
-    "crons": ["0 */2 * * *"]
-  }
-}
-```
-
-这里设置为每2小时执行一次，您可以根据需要调整 cron 表达式。
+**注意**：wrangler.toml 不会自动加载 .env 文件并在部署时同步到 Cloudflare。所有环境变量需要通过以下方式之一手动配置。
 
 ### 3. 设置环境变量
 
-有三种方式设置环境变量：
+有两种方式设置环境变量：
 
-#### 方式一：本地配置文件（推荐）
+#### 方式一：通过 Wrangler 命令行（推荐）
 
-1. 复制环境变量模板：
-   ```bash
-   cp .env.example .env.local
-   ```
-
-2. 编辑 `.env.local` 文件，填入实际值：
+1. 设置敏感信息为 secrets：
    ```bash
    # POE 国服的登录 Cookie
-   POE_COOKIE=your_actual_poe_cookie
+   wrangler secret put POE_COOKIE
    
-   # Bark 推送服务配置
-   BARK_KEY=your_actual_bark_key
-   BARK_URL=https://api.day.app
-   
-   # 监控时间窗口
-   MONITOR_WINDOW_HOURS=1
+   # Bark 推送服务的密钥
+   wrangler secret put BARK_KEY
    ```
 
-3. 部署时会自动同步环境变量：
+2. 设置非敏感变量（可选，wrangler.toml 中已定义默认值）：
    ```bash
-   wrangler deploy
+   # 监控时间窗口（覆盖 wrangler.toml 中的默认值）
+   wrangler variable set MONITOR_WINDOW_HOURS=4
+   
+   # Bark 推送服务 URL（覆盖 wrangler.toml 中的默认值）
+   wrangler variable set BARK_URL=https://api.day.app
    ```
 
-#### 方式二：通过 Wrangler 命令行
-
-```bash
-# 设置敏感信息为 secrets
-wrangler secret put POE_COOKIE
-wrangler secret put BARK_KEY
-wrangler secret put BARK_URL
-
-# 设置非敏感变量
-wrangler variable set MONITOR_WINDOW_HOURS=1
-```
-
-#### 方式三：通过 Cloudflare Dashboard
+#### 方式二：通过 Cloudflare Dashboard
 
 1. 登录 Cloudflare Dashboard
 2. 进入 Workers & Pages
 3. 选择您的 Worker
 4. 点击 "Settings" -> "Variables"
-5. 添加环境变量和密钥
+5. 添加环境变量和密钥：
+   - 添加 **Secret**：`POE_COOKIE` 和 `BARK_KEY`
+   - 添加 **Variable**：`MONITOR_WINDOW_HOURS` 和 `BARK_URL`（如需覆盖默认值）
 
 **注意**：
-- 敏感信息（如 POE_COOKIE、BARK_KEY）建议使用 secrets 方式存储
-- 非敏感配置（如 MONITOR_WINDOW_HOURS）可以使用普通变量
-- 本地配置文件方式最方便，部署时会自动同步
+- 敏感信息（如 POE_COOKIE、BARK_KEY）必须使用 secrets 方式存储
+- 非敏感配置（如 MONITOR_WINDOW_HOURS、BARK_URL）已在 wrangler.toml 中设置默认值
+- 本地 .env 文件仅用于开发测试，不会自动同步到 Cloudflare
 
 ### 4. 部署到 Cloudflare
 
@@ -141,7 +139,7 @@ wrangler dev
 
 ### 主要功能
 
-1. **定时监控**：按照设定的 cron 表达式定时执行
+1. **定时监控**：每4小时按照设定的 cron 表达式定时执行
 2. **交易历史获取**：从 POE 国服 API 获取最近的交易历史
 3. **数据过滤**：只返回指定时间窗口内的交易记录
 4. **推送通知**：通过 Bark API 发送格式化的推送通知
@@ -172,7 +170,7 @@ wrangler dev
 ### 常见问题
 
 1. **部署失败**
-   - 检查 `wrangler.jsonc` 语法是否正确
+   - 检查 `wrangler.toml` 语法是否正确
    - 确认已登录 Cloudflare 账户：`wrangler auth login`
 
 2. **定时任务不执行**

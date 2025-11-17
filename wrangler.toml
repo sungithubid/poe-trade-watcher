@@ -1,0 +1,13 @@
+name = "poe-trade-watcher"
+main = "src/index.js"
+compatibility_date = "2025-11-17"
+
+[observability]
+enabled = true
+
+[[triggers]]
+crons = ["0 */4 * * *"]
+
+[vars]
+MONITOR_WINDOW_HOURS = "4"
+BARK_URL = "https://api.day.app"
