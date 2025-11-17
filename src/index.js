@@ -166,9 +166,9 @@ async function handleScheduled(env) {
             // 4. 构造并发送单一的 Bark 推送
             const totalCount = tradeLines.length;
             const notificationTitle = `poe交易提醒：您有${totalCount}件物品已卖出`;
-            notificationBody = displayLines.join('\n');
+            const notificationBody = displayLines.join('\n');
             
-            await sendBarkNotification(BARK_URL, BARK_KEY, notificationTitle, notificationBody); 
+            await sendBarkNotification(BARK_URL, BARK_KEY, notificationTitle, notificationBody);
 
         } else {
             console.log(`过去 ${monitorHours} 小时内没有发现新交易。`);

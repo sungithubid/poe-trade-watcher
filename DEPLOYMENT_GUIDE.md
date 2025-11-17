@@ -63,12 +63,37 @@ npm install
 
 ### 3. 设置环境变量
 
-有两种方式设置环境变量：
+有三种方式设置环境变量：
 
-#### 方式一：通过 Wrangler 命令行
+#### 方式一：本地配置文件（推荐）
+
+1. 复制环境变量模板：
+   ```bash
+   cp .env.example .env.local
+   ```
+
+2. 编辑 `.env.local` 文件，填入实际值：
+   ```bash
+   # POE 国服的登录 Cookie
+   POE_COOKIE=your_actual_poe_cookie
+   
+   # Bark 推送服务配置
+   BARK_KEY=your_actual_bark_key
+   BARK_URL=https://api.day.app
+   
+   # 监控时间窗口
+   MONITOR_WINDOW_HOURS=1
+   ```
+
+3. 部署时会自动同步环境变量：
+   ```bash
+   wrangler deploy
+   ```
+
+#### 方式二：通过 Wrangler 命令行
 
 ```bash
-# 设置普通环境变量
+# 设置敏感信息为 secrets
 wrangler secret put POE_COOKIE
 wrangler secret put BARK_KEY
 wrangler secret put BARK_URL
@@ -77,13 +102,18 @@ wrangler secret put BARK_URL
 wrangler variable set MONITOR_WINDOW_HOURS=1
 ```
 
-#### 方式二：通过 Cloudflare Dashboard
+#### 方式三：通过 Cloudflare Dashboard
 
 1. 登录 Cloudflare Dashboard
 2. 进入 Workers & Pages
 3. 选择您的 Worker
 4. 点击 "Settings" -> "Variables"
 5. 添加环境变量和密钥
+
+**注意**：
+- 敏感信息（如 POE_COOKIE、BARK_KEY）建议使用 secrets 方式存储
+- 非敏感配置（如 MONITOR_WINDOW_HOURS）可以使用普通变量
+- 本地配置文件方式最方便，部署时会自动同步
 
 ### 4. 部署到 Cloudflare
 

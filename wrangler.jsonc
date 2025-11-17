@@ -12,6 +12,9 @@
 	},
 	"triggers": {
 		"crons": ["0 */2 * * *"]
+	},
+	"vars": {
+		"MONITOR_WINDOW_HOURS": "2"
 	}
 	/**
 	 * Smart Placement
