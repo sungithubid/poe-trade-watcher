@@ -14,12 +14,12 @@
 |--------|------|----------|--------|----------|
 | `POE_COOKIE` | POE 国服的 Cookie，用于访问交易历史 API | 是 | 无 | Secret |
 | `BARK_KEY` | Bark 推送服务的密钥 | 是 | 无 | Secret |
-| `BARK_URL` | Bark 推送服务的 URL | 否 | `https://api.day.app` | wrangler.toml |
-| `MONITOR_WINDOW_HOURS` | 监控时间窗口（小时） | 否 | `4` | wrangler.toml |
+| `BARK_URL` | Bark 推送服务的 URL | 否 | `https://api.day.app` | wrangler.jsonc |
+| `MONITOR_WINDOW_HOURS` | 监控时间窗口（小时） | 否 | `4` | wrangler.jsonc |
 
 **注意**：
 - `POE_COOKIE` 和 `BARK_KEY` 是敏感信息，必须通过 Secret 方式配置
-- `BARK_URL` 和 `MONITOR_WINDOW_HOURS` 已在 [`wrangler.toml`](wrangler.toml) 中设置默认值，如需覆盖可通过 Variable 方式配置
+- `BARK_URL` 和 `MONITOR_WINDOW_HOURS` 已在 [`wrangler.jsonc`](wrangler.jsonc) 中设置默认值，如需覆盖可通过 Variable 方式配置
 
 ### 2. 获取 POE_COOKIE
 
@@ -68,11 +68,13 @@ npm install
 
 ### 2. 配置 Wrangler
 
-项目使用 [`wrangler.toml`](wrangler.toml) 配置文件，已包含以下设置：
+项目使用 [`wrangler.jsonc`](wrangler.jsonc) 配置文件，已包含以下设置：
 - 定时任务：每4小时执行一次（cron 表达式：`0 */4 * * *`）
 - 非敏感环境变量：`MONITOR_WINDOW_HOURS` 和 `BARK_URL`
 
-**注意**：wrangler.toml 不会自动加载 .env 文件并在部署时同步到 Cloudflare。所有环境变量需要通过以下方式之一手动配置。
+定时任务使用 JSON 格式的 `triggers.crons` 配置，确保与 Wrangler v4.x 兼容。
+
+**注意**：wrangler.jsonc 不会自动加载 .env 文件并在部署时同步到 Cloudflare。所有环境变量需要通过以下方式之一手动配置。
 
 ### 3. 设置环境变量
 
@@ -89,12 +91,12 @@ npm install
    wrangler secret put BARK_KEY
    ```
 
-2. 设置非敏感变量（可选，wrangler.toml 中已定义默认值）：
+2. 设置非敏感变量（可选，wrangler.jsonc 中已定义默认值）：
    ```bash
-   # 监控时间窗口（覆盖 wrangler.toml 中的默认值）
+   # 监控时间窗口（覆盖 wrangler.jsonc 中的默认值）
    wrangler variable set MONITOR_WINDOW_HOURS=4
    
-   # Bark 推送服务 URL（覆盖 wrangler.toml 中的默认值）
+   # Bark 推送服务 URL（覆盖 wrangler.jsonc 中的默认值）
    wrangler variable set BARK_URL=https://api.day.app
    ```
 
@@ -110,7 +112,7 @@ npm install
 
 **注意**：
 - 敏感信息（如 POE_COOKIE、BARK_KEY）必须使用 secrets 方式存储
-- 非敏感配置（如 MONITOR_WINDOW_HOURS、BARK_URL）已在 wrangler.toml 中设置默认值
+- 非敏感配置（如 MONITOR_WINDOW_HOURS、BARK_URL）已在 [`wrangler.jsonc`](wrangler.jsonc) 中设置默认值
 - 本地 .env 文件仅用于开发测试，不会自动同步到 Cloudflare
 
 ### 4. 部署到 Cloudflare
@@ -170,7 +172,7 @@ wrangler dev
 ### 常见问题
 
 1. **部署失败**
-   - 检查 `wrangler.toml` 语法是否正确
+   - 检查 `wrangler.jsonc` 语法是否正确
    - 确认已登录 Cloudflare 账户：`wrangler auth login`
 
 2. **定时任务不执行**
