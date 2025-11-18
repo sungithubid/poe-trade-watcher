@@ -21,7 +21,7 @@
  * - BARK_URL: Bark 推送服务的 URL (通常为 https://api.day.app)
  *
  * 可选的环境变量：
- * - MONITOR_WINDOW_HOURS: 监控时间窗口（小时），默认为 1 小时
+ * - MONITOR_WINDOW_HOURS: 监控时间窗口（小时），默认为 4 小时
  */
 
 // POE 国服 S28 交易历史 API 地址
@@ -29,7 +29,7 @@ const POE_TRADE_HISTORY_URL = 'https://poe.game.qq.com/api/trade/history/S28%E8%
 
 // 配置常量
 const MAX_DISPLAY_TRADES = 10; // 最大显示交易数量
-const DEFAULT_MONITOR_HOURS = 1; // 默认监控时间窗口（小时）
+const DEFAULT_MONITOR_HOURS = 4; // 默认监控时间窗口（小时）
 
 /**
  * 核心逻辑函数：将 UTC 时间字符串转换为 JavaScript Date 对象

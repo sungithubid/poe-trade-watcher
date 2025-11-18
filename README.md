@@ -74,7 +74,7 @@ npm run deploy
 |--------|------|----------|--------|
 | `POE_COOKIE` | POE 国服的登录 Cookie | 是 | 无 |
 | `BARK_KEY` | Bark 推送服务的密钥 | 是 | 无 |
-| `BARK_URL` | Bark 推送服务的 URL | 否 | `https://api.day.app` |
+| `BARK_URL` | Bark 推送服务的 URL | 是 | 无 |
 | `MONITOR_WINDOW_HOURS` | 监控时间窗口（小时） | 否 | `4` |
 
 ### 本地开发
@@ -129,9 +129,9 @@ npm run deploy
 标题: poe交易提醒：您有3件物品已卖出
 
 内容:
-崇高石 灰烬之牙 : 15x 混沌石
-混沌石 旋风斩 : 1x 崇高石
-稀有戒指 虚空之环 : 20x 神圣石
+极速腐化（强辅） : 115x 混沌石
+背叛邪刺 合金戒指 : 9x 混沌石
+毁灭 闪耀之指 紫晶戒指 : 10x 混沌石
 ```
 
 ![bark1](https://github.com/user-attachments/assets/1e8c27dc-0561-41a0-86cc-1d984dc717af)
