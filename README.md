@@ -20,7 +20,7 @@
 ### 前置要求
 
 - Cloudflare 账号
-- POE 国服账号
+- POE 国服账号(腾讯服)
 - iOS 设备（用于 Bark 推送服务）
 
 ### 1. 克隆项目
@@ -133,6 +133,9 @@ npm run deploy
 混沌石 旋风斩 : 1x 崇高石
 稀有戒指 虚空之环 : 20x 神圣石
 ```
+
+![bark1](https://github.com/user-attachments/assets/1e8c27dc-0561-41a0-86cc-1d984dc717af)
+
 
 ## 🔧 故障排除
 
