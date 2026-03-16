@@ -15,7 +15,8 @@
 	},
 	"vars": {
 		"MONITOR_WINDOW_HOURS": "4",
-		"BARK_URL": "https://api.day.app"
+		"BARK_URL": "https://api.day.app",
+		"POE_TRADE_HISTORY_URL": "https://poe.game.qq.com/api/trade/history/S29%E8%B5%9B%E5%AD%A3"
 	}
 	/**
 	 * Smart Placement

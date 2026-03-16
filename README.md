@@ -73,6 +73,7 @@ npm run deploy
 | 变量名 | 描述 | 是否必需 | 默认值 |
 |--------|------|----------|--------|
 | `POE_COOKIE` | POE 国服的登录 Cookie | 是 | 无 |
+| `POE_TRADE_HISTORY_URL` | POE 交易历史 API 地址（根据赛季调整） | 是 | 当前赛季 URL |
 | `BARK_KEY` | Bark 推送服务的密钥 | 是 | 无 |
 | `BARK_URL` | Bark 推送服务的 URL | 是 | 无 |
 | `MONITOR_WINDOW_HOURS` | 监控时间窗口（小时） | 否 | `4` |

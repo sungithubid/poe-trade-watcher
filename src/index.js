@@ -17,6 +17,7 @@
  *
  * 必需的环境变量：
  * - POE_COOKIE: POE 国服的登录 Cookie，用于访问交易历史 API
+ * - POE_TRADE_HISTORY_URL: POE 交易历史 API 地址，需要根据赛季调整
  * - BARK_KEY: Bark 推送服务的密钥
  * - BARK_URL: Bark 推送服务的 URL (通常为 https://api.day.app)
  *
@@ -24,8 +25,8 @@
  * - MONITOR_WINDOW_HOURS: 监控时间窗口（小时），默认为 4 小时
  */
 
-// POE 国服 S28 交易历史 API 地址
-const POE_TRADE_HISTORY_URL = 'https://poe.game.qq.com/api/trade/history/S28%E8%B5%9B%E5%AD%A3';
+// POE 交易历史 API 地址的默认值，需要根据赛季调整
+const DEFAULT_POE_TRADE_HISTORY_URL = 'https://poe.game.qq.com/api/trade/history/S29%E8%B5%9B%E5%AD%A3';
 
 // 配置常量
 const MAX_DISPLAY_TRADES = 10; // 最大显示交易数量
@@ -69,11 +70,11 @@ function processTradeHistory(result, monitorWindowHours) {
         if (tradeTime > windowAgo) {
             const item = trade.item || {};
             const price = trade.price || {};
-            
+
             const itemName = item.name || '';
             const itemType = item.typeLine || '';
             let displayName = `${itemName} ${itemType}`.trim();
-            
+
             const priceAmount = price.amount || '??';
             const priceCurrency = translateCurrency(price.currency || '???');
 
@@ -82,10 +83,10 @@ function processTradeHistory(result, monitorWindowHours) {
             const tradeLine = `${displayName} : ${priceDisplay}`;
             tradeLines.push(tradeLine);
         } else {
-            break; 
+            break;
         }
     }
-    return tradeLines; 
+    return tradeLines;
 }
 
 /**
@@ -94,7 +95,7 @@ function processTradeHistory(result, monitorWindowHours) {
 async function sendBarkNotification(barkUrl, barkKey, title, content) {
     const encodedTitle = encodeURIComponent(title);
     const encodedContent = encodeURIComponent(content);
-    
+
     // 移除 URL 参数，只保留 sound 和 group
     const url = `${barkUrl}/${barkKey}/${encodedTitle}/${encodedContent}?group=poe-trade&sound=bell`;
 
@@ -115,19 +116,23 @@ async function handleScheduled(env) {
     // 从环境变量中获取配置
     const {
         POE_COOKIE,
+        POE_TRADE_HISTORY_URL,
         BARK_KEY,
         BARK_URL,
         MONITOR_WINDOW_HOURS
     } = env;
-    
+
+    // 设置交易历史 API 地址，支持环境变量覆盖
+    const tradeHistoryUrl = POE_TRADE_HISTORY_URL || DEFAULT_POE_TRADE_HISTORY_URL;
+
     // 设置监控时间窗口，默认为 1 小时
     const monitorHours = parseFloat(MONITOR_WINDOW_HOURS) || DEFAULT_MONITOR_HOURS;
-    
+
     console.log(`--- 交易监控定时任务开始 (监控窗口: ${monitorHours} 小时) ---`);
 
     try {
         // 1. 请求 POE 交易历史
-        const poeResponse = await fetch(POE_TRADE_HISTORY_URL, {
+        const poeResponse = await fetch(tradeHistoryUrl, {
             headers: {
                 'Cookie': POE_COOKIE,
                 'User-Agent': 'Cloudflare Worker (POE Trade Watcher)',
@@ -141,7 +146,7 @@ async function handleScheduled(env) {
         }
 
         const data = await poeResponse.json();
-        
+
         if (!data || !data.result || !Array.isArray(data.result)) {
             throw new Error('POE API响应数据结构异常，缺少 result 字段。');
         }
@@ -153,21 +158,21 @@ async function handleScheduled(env) {
 
         if (tradeLines.length > 0) {
             console.log(`发现 ${tradeLines.length} 条新交易。`);
-            
+
             // 3. 处理交易显示数量限制
             let displayLines = [...tradeLines];
-            
+
             if (tradeLines.length > MAX_DISPLAY_TRADES) {
                 // 只显示前10条，最后一条添加省略号表示还有更多
                 displayLines = tradeLines.slice(0, MAX_DISPLAY_TRADES - 1);
                 displayLines.push('...(还有更多交易)');
             }
-            
+
             // 4. 构造并发送单一的 Bark 推送
             const totalCount = tradeLines.length;
             const notificationTitle = `poe交易提醒：您有${totalCount}件物品已卖出`;
             const notificationBody = displayLines.join('\n');
-            
+
             await sendBarkNotification(BARK_URL, BARK_KEY, notificationTitle, notificationBody);
 
         } else {
@@ -195,7 +200,7 @@ export default {
         try {
             // 手动触发交易监控（用于测试）
             ctx.waitUntil(handleScheduled(env));
-            
+
             return new Response(JSON.stringify({
                 message: 'POE 交易监控任务已触发',
                 timestamp: new Date().toISOString(),
@@ -213,7 +218,7 @@ export default {
             });
         }
     },
-    
+
     // env 参数包含了我们在 Cloudflare 后台设置的所有环境变量/Secrets
     scheduled(event, env, ctx) {
         ctx.waitUntil(handleScheduled(env));
